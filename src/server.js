@@ -8,6 +8,7 @@ import { WebSocketServer } from 'ws';
 import { marketRouter } from './routes/market.js';
 import { copyRouter } from './routes/copy.js';
 import { indicatorRouter } from './routes/indicators.js';
+import { aiRouter } from './routes/ai.js';
 import { createBinanceStream } from './services/stream.js';
 import { startAutoSync } from './services/copyEngine.js';
 const app = express();
@@ -27,6 +28,7 @@ app.get('/api/health', (_req, res) => res.json({ success: true, service: 'BOTGAC
 app.use('/api/market', marketRouter);
 app.use('/api/copy', copyRouter);
 app.use('/api/indicators', indicatorRouter);
+app.use('/api/ai', aiRouter);
 app.get('/api/stream/info', (_req, res) => res.json({ success: true, websocket: '/ws/market?symbol=btcusdt', provider: 'Binance public stream' }));
 app.use((req, res) => res.status(404).json({ success: false, error: 'Route not found' }));
 app.use((err, _req, res, _next) => res.status(err.response?.status || err.status || 500).json({ success: false, error: err.message || 'Internal server error' }));
