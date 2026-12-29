@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "check": "node --check src/server.js && node --check src/routes/market.js && node --check src/routes/indicators.js && node --check src/services/indicatorLab.js && node --check src/services/analysis.js && node --check tests/indicatorLab.test.js && node --check src/routes/ai.js && node --check src/services/gemini.js",
+    "check": "node --check src/server.js && node --check src/routes/market.js && node --check src/routes/indicators.js && node --check src/services/indicatorLab.js && node --check src/services/analysis.js && node --check tests/indicatorLab.test.js && node --check src/routes/ai.js && node --check src/services/gemini.js && node --check src/services/openai.js",
     "test": "node --test"
   },
   "engines": {
@@ -22,4 +22,4 @@
     "mysql2": "^3.12.0",
     "ws": "^8.18.0"
   }
-}\n
+}
