@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createChart, CandlestickSeries, LineSeries, HistogramSeries } from 'lightweight-charts';
-const Glyph = ({ children }) => <span className="glyph">{children}</span>;
+import { createChart, CandlestickSeries, LineSeries } from 'lightweight-charts';
 import { ema, rsi, vwap } from './indicators';
+const Glyph = ({ children }) => <span className="glyph">{children}</span>;
 import './style.css';
 
 const API = import.meta.env.VITE_BOTGACH_API || 'http://localhost:5000';
