@@ -7,6 +7,7 @@ import rateLimit from 'express-rate-limit';
 import { WebSocketServer } from 'ws';
 import { marketRouter } from './routes/market.js';
 import { copyRouter } from './routes/copy.js';
+import { indicatorRouter } from './routes/indicators.js';
 import { createBinanceStream } from './services/stream.js';
 import { startAutoSync } from './services/copyEngine.js';
 const app = express();
@@ -25,6 +26,7 @@ app.use((req, res, next) => {
 app.get('/api/health', (_req, res) => res.json({ success: true, service: 'BOTGACH API', status: 'ok', timestamp: new Date().toISOString(), autoExecution: false }));
 app.use('/api/market', marketRouter);
 app.use('/api/copy', copyRouter);
+app.use('/api/indicators', indicatorRouter);
 app.get('/api/stream/info', (_req, res) => res.json({ success: true, websocket: '/ws/market?symbol=btcusdt', provider: 'Binance public stream' }));
 app.use((req, res) => res.status(404).json({ success: false, error: 'Route not found' }));
 app.use((err, _req, res, _next) => res.status(err.response?.status || err.status || 500).json({ success: false, error: err.message || 'Internal server error' }));
