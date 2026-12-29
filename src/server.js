@@ -8,7 +8,7 @@ import { WebSocketServer } from 'ws';
 import { marketRouter } from './routes/market.js';
 import { copyRouter } from './routes/copy.js';
 import { createBinanceStream } from './services/stream.js';
-
+import { startAutoSync } from './services/copyEngine.js';
 const app = express();
 const server = http.createServer(app);
 const port = Number(process.env.PORT || 5000);
@@ -28,7 +28,6 @@ app.use('/api/copy', copyRouter);
 app.get('/api/stream/info', (_req, res) => res.json({ success: true, websocket: '/ws/market?symbol=btcusdt', provider: 'Binance public stream' }));
 app.use((req, res) => res.status(404).json({ success: false, error: 'Route not found' }));
 app.use((err, _req, res, _next) => res.status(err.response?.status || err.status || 500).json({ success: false, error: err.message || 'Internal server error' }));
-
 const wss = new WebSocketServer({ noServer: true });
 server.on('upgrade', (req, socket, head) => {
   if (!req.url?.startsWith('/ws/market')) return socket.destroy();
@@ -43,4 +42,7 @@ wss.on('connection', (client, req) => {
   upstream.on('error', () => client.close(1011, 'Upstream stream error'));
   client.on('close', () => upstream.close());
 });
-server.listen(port, () => console.log('BOTGACH API listening on :' + port));
+server.listen(port, () => {
+  startAutoSync();
+  console.log('BOTGACH API listening on :' + port);
+});
