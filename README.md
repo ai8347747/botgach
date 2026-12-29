@@ -93,3 +93,11 @@ This currently creates a deterministic template draft, not arbitrary AI-written 
 ### Development checks
 - `npm run check` performs JavaScript syntax checks.
 - `npm test` runs the Node.js built-in test suite.
+
+## Optional Gemini AI engineering assistant
+Set `GEMINI_API_KEY` only in the private server environment (or your hosting provider's secret manager); never commit a real key. `GEMINI_MODEL` defaults to `gemini-2.5-flash`.
+
+- GET `/api/ai/status` reports whether the provider is configured without exposing credentials.
+- POST `/api/ai/engineering-plan` accepts `{"task":"Review the Supertrend implementation and propose test cases","context":"Optional project context"}` and returns an untrusted engineering proposal.
+- All AI output requires human review. This endpoint does not write repository files, execute generated code, or place orders.
+- The API uses Google's `generateContent` REST endpoint and sends the key in the `x-goog-api-key` header.
