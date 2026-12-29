@@ -24,7 +24,9 @@ function validateCandles(candles){
   }
 }
 function normalizeParams(def,params){
-  const p={...def.params,...(params||{})};
+  const supplied=params||{};
+  for(const k of Object.keys(supplied)) if(!(k in def.params)) throw Object.assign(new Error('Unsupported parameter: '+k),{status:400});
+  const p={...def.params,...supplied};
   for(const [k,v] of Object.entries(p)){
     if(!Number.isFinite(v)||v<=0||v>500)throw Object.assign(new Error('Invalid parameter: '+k),{status:400});
     if(['period','smooth'].includes(k)&&!Number.isInteger(v))throw Object.assign(new Error(k+' must be an integer'),{status:400});
@@ -71,7 +73,7 @@ export function calculateIndicator(id,candles,params={}){
       finalUpper[i]=i===p.period-1?basicUpper:(basicUpper<finalUpper[i-1]||close[i-1]>finalUpper[i-1]?basicUpper:finalUpper[i-1]);
       finalLower[i]=i===p.period-1?basicLower:(basicLower>finalLower[i-1]||close[i-1]<finalLower[i-1]?basicLower:finalLower[i-1]);
       if(i===p.period-1)direction[i]=1;
-      else if(direction[i-1]===-1)direction[i]=close[i]>finalUpper[i]?-1:1;
+      else if(direction[i-1]===-1)direction[i]=close[i]>finalUpper[i]?1:-1;
       else direction[i]=close[i]<finalLower[i]?-1:1;
       st[i]=direction[i]===1?finalLower[i]:finalUpper[i];
     }
