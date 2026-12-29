@@ -114,3 +114,5 @@ Set `GEMINI_API_KEY` only in the private server environment (or your hosting pro
 - `POST /api/ai/code-drafts` accepts `{"provider":"openai","task":"Add a robust EMA indicator with tests","targetFile":"src/services/indicators/ema.js","context":"Use the existing ESM style"}`.
 - `GET /api/ai/code-drafts` lists draft metadata; `GET /api/ai/code-drafts/:id` retrieves the full proposal.
 - Drafts are held in memory and reset on restart. The API does not write drafts to GitHub, execute them, or publish them. Review, tests and explicit approval are required.
+
+- `POST /api/ai/code-drafts/:id/validate` performs static pattern and proposal-structure checks only. It does not execute code; passing validation is not a security guarantee. A real isolated sandbox and human review are still required before any code can be adopted.
