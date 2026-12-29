@@ -1,41 +1,12 @@
-import { Router } from 'express';
-import { getTicker } from '../services/exchanges.js';
-import { listSources, ingestSignal, queuePaperCopy, getSignals, getPaperQueue, getSnapshots, getSyncState } from '../services/copyEngine.js';
-
-export const copyRouter = Router();
-
-copyRouter.get('/status', (_req, res) => res.json({
-  success: true, mode: 'copy-and-sync', sources: listSources(),
-  sync: getSyncState(), snapshotCount: getSnapshots().length,
-  signalCount: getSignals().length, paperQueueCount: getPaperQueue().length,
-  liveTradeExecution: false
-}));
-copyRouter.get('/sources', (_req, res) => res.json({ success: true, data: listSources() }));
-copyRouter.get('/snapshots', (_req, res) => res.json({ success: true, sync: getSyncState(), data: getSnapshots() }));
-
-copyRouter.get('/sync/:symbol', async (req, res, next) => {
-  try {
-    const symbol = String(req.params.symbol).toUpperCase();
-    if (!/^[A-Z0-9]{5,20}$/.test(symbol)) return res.status(400).json({ success: false, error: 'Invalid symbol' });
-    const [binance, bybit] = await Promise.allSettled([getTicker('binance', symbol), getTicker('bybit', symbol)]);
-    res.json({ success: true, symbol, syncedAt: new Date().toISOString(), data: {
-      binance: binance.status === 'fulfilled' ? binance.value : { unavailable: true, reason: binance.reason.message },
-      bybit: bybit.status === 'fulfilled' ? bybit.value : { unavailable: true, reason: bybit.reason.message }
-    }});
-  } catch (error) { next(error); }
-});
-
-copyRouter.post('/signals', (req, res) => {
-  const { symbol, direction } = req.body || {};
-  if (!symbol || !/^[A-Z0-9]{5,20}$/i.test(String(symbol))) return res.status(400).json({ success: false, error: 'Valid symbol is required' });
-  if (!['LONG', 'SHORT', 'NEUTRAL'].includes(direction)) return res.status(400).json({ success: false, error: 'direction must be LONG, SHORT or NEUTRAL' });
-  const signal = ingestSignal(req.body);
-  res.status(201).json({ success: true, data: signal, message: 'Signal copied into BOTGACH inbox; no order was placed.' });
-});
-copyRouter.get('/signals', (_req, res) => res.json({ success: true, data: getSignals() }));
-copyRouter.post('/signals/:id/paper-copy', (req, res) => {
-  const queued = queuePaperCopy(req.params.id);
-  if (!queued) return res.status(404).json({ success: false, error: 'Signal not found' });
-  res.status(202).json({ success: true, data: queued, message: 'Added to paper-copy queue only. Live execution is disabled.' });
-});
-copyRouter.get('/paper-queue', (_req, res) => res.json({ success: true, data: getPaperQueue(), liveExecution: false }));
+import {Router} from 'express';
+import {getTicker} from '../services/exchanges.js';
+import {listSources,ingestSignal,queuePaperCopy,getSignals,getPaperQueue,getSnapshots,getSyncState} from '../services/copyEngine.js';
+export const copyRouter=Router();
+copyRouter.get('/status',(_q,s)=>s.json({success:true,mode:'copy-and-sync',sources:listSources(),sync:getSyncState(),snapshotCount:getSnapshots().length,signalCount:getSignals().length,paperQueueCount:getPaperQueue().length,liveTradeExecution:false}));
+copyRouter.get('/sources',(_q,s)=>s.json({success:true,data:listSources()}));
+copyRouter.get('/snapshots',(_q,s)=>s.json({success:true,sync:getSyncState(),data:getSnapshots()}));
+copyRouter.get('/sync/:symbol',async(q,s,n)=>{try{const symbol=String(q.params.symbol).toUpperCase();if(!/^[A-Z0-9]{5,20}$/.test(symbol))return s.status(400).json({success:false,error:'Invalid symbol'});const [b,y]=await Promise.allSettled([getTicker('binance',symbol),getTicker('bybit',symbol)]);s.json({success:true,symbol,syncedAt:new Date().toISOString(),data:{binance:b.status==='fulfilled'?b.value:{unavailable:true,reason:b.reason.message},bybit:y.status==='fulfilled'?y.value:{unavailable:true,reason:y.reason.message}}});}catch(e){n(e);}});
+copyRouter.post('/signals',async(q,s,n)=>{try{const {symbol,direction}=q.body||{};if(!symbol||!/^[A-Z0-9]{5,20}$/i.test(String(symbol)))return s.status(400).json({success:false,error:'Valid symbol is required'});if(!['LONG','SHORT','NEUTRAL'].includes(direction))return s.status(400).json({success:false,error:'direction must be LONG, SHORT or NEUTRAL'});const signal=await ingestSignal(q.body);s.status(201).json({success:true,data:signal,message:'Signal copied into BOTGACH inbox; no order was placed.'});}catch(e){n(e);}});
+copyRouter.get('/signals',(_q,s)=>s.json({success:true,data:getSignals()}));
+copyRouter.post('/signals/:id/paper-copy',async(q,s,n)=>{try{const item=await queuePaperCopy(q.params.id);if(!item)return s.status(404).json({success:false,error:'Signal not found'});s.status(202).json({success:true,data:item,message:'Added to paper-copy queue only. Live execution is disabled.'});}catch(e){n(e);}});
+copyRouter.get('/paper-queue',(_q,s)=>s.json({success:true,data:getPaperQueue(),liveExecution:false}));
