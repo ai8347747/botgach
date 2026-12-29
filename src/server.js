@@ -10,7 +10,8 @@ import { copyRouter } from './routes/copy.js';
 import { indicatorRouter } from './routes/indicators.js';
 import { aiRouter } from './routes/ai.js';
 import { createBinanceStream } from './services/stream.js';
-import { startAutoSync } from './services/copyEngine.js';
+import { initializeCopyEngine, startAutoSync } from './services/copyEngine.js';
+import { initializeDatabase, getDatabaseState } from './services/database.js';
 const app = express();
 const server = http.createServer(app);
 const port = Number(process.env.PORT || 5000);
@@ -24,7 +25,7 @@ app.use((req, res, next) => {
   if (req.get('x-api-key') !== key) return res.status(401).json({ success: false, error: 'Valid x-api-key required' });
   next();
 });
-app.get('/api/health', (_req, res) => res.json({ success: true, service: 'BOTGACH API', status: 'ok', timestamp: new Date().toISOString(), autoExecution: false }));
+app.get('/api/health', (_req, res) => res.json({ success: true, service: 'BOTGACH API', status: 'ok', timestamp: new Date().toISOString(), database: getDatabaseState(), autoExecution: false }));
 app.use('/api/market', marketRouter);
 app.use('/api/copy', copyRouter);
 app.use('/api/indicators', indicatorRouter);
@@ -46,7 +47,9 @@ wss.on('connection', (client, req) => {
   upstream.on('error', () => client.close(1011, 'Upstream stream error'));
   client.on('close', () => upstream.close());
 });
-server.listen(port, () => {
+server.listen(port, async () => {
+  try { if (getDatabaseState().enabled) { await initializeDatabase(); await initializeCopyEngine(); console.log('BOTGACH MySQL persistence connected'); } }
+  catch (error) { console.error('BOTGACH database initialization failed:', error.message); }
   startAutoSync();
   console.log('BOTGACH API listening on :' + port);
 });
