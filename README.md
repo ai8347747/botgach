@@ -101,3 +101,11 @@ Set `GEMINI_API_KEY` only in the private server environment (or your hosting pro
 - POST `/api/ai/engineering-plan` accepts `{"task":"Review the Supertrend implementation and propose test cases","context":"Optional project context"}` and returns an untrusted engineering proposal.
 - All AI output requires human review. This endpoint does not write repository files, execute generated code, or place orders.
 - The API uses Google's `generateContent` REST endpoint and sends the key in the `x-goog-api-key` header.
+
+## OpenAI + Gemini multi-provider AI
+- Set `OPENAI_API_KEY` and optionally `OPENAI_MODEL` in the server's private environment.
+- Set `GEMINI_API_KEY` and optionally `GEMINI_MODEL` to enable Gemini too.
+- `GET /api/ai/status` reports configuration state for both providers without exposing credentials.
+- `POST /api/ai/engineering-plan` accepts `{"provider":"openai","task":"Review the indicator engine and propose additional unit tests","context":"BOTGACH API"}`. Use `provider: "gemini"` to select Gemini. If provider is omitted, OpenAI is preferred when configured, otherwise Gemini.
+- The OpenAI adapter uses the Responses API with Bearer authentication. AI output remains an untrusted proposal requiring human approval; it is not written to GitHub or executed automatically.
+- Never put API keys in source code, browser/mobile clients, screenshots, or chat messages. Use a server environment variable or hosting secret manager.
