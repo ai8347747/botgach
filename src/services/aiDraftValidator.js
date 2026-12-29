@@ -21,5 +21,5 @@ export function validateAICodeDraft(id){
   if(!/\b(RISKS|risk)\s*:/i.test(text))issues.push('missing-risks-section');
   for(const rule of blocked)if(rule.pattern.test(text))issues.push('blocked-pattern:'+rule.name);
   if(draft.targetFile&&!pathOk(draft.targetFile))issues.push('invalid-target-path');
-  return {draftId:id,contentHash:draft.contentHash,valid:issues.length===0,issues,checks:{proposalStructure:true,secretPatternScan:true,unsafeCapabilityScan:true,pathPolicy:true},execution:'not-executed',sandbox:'not-configured',approvalRequired:true,autoCommit:false,autoExecution:false,validatedAt:new Date().toISOString()};
+  return {draftId:id,contentHash:draft.contentHash,valid:issues.length===0,issues,checks:{proposalStructure:!issues.some(x=>x.startsWith('missing-')||x==='proposal-too-short'),secretPatternScan:!issues.includes('blocked-pattern:secret-material'),unsafeCapabilityScan:!issues.some(x=>x.startsWith('blocked-pattern:')&&x!=='blocked-pattern:secret-material'),pathPolicy:!issues.includes('invalid-target-path')},execution:'not-executed',sandbox:'not-configured',approvalRequired:true,autoCommit:false,autoExecution:false,validatedAt:new Date().toISOString()};
 }
