@@ -7,15 +7,13 @@ Public crypto market intelligence and authorized copy/sync API for Asraful Crypt
 - REST endpoints for price, 24h ticker, candles, order book and exchange metadata
 - Binance ticker WebSocket relay
 - Rule-based market analysis: EMA, RSI, ATR and order-book imbalance
-- Authorized signal ingestion through an authenticated API endpoint
-- Cross-exchange market data comparison/sync endpoint
-- Paper-copy queue for mirrored signals
-- API-key protection, rate limiting, validation and health endpoint
-- MySQL 8 schemas for market and copy-engine records
+- Automatic periodic market snapshot sync for configured symbols across Binance and Bybit
+- Authorized signal ingestion through API endpoint and paper-copy queue
+- API-key protection, rate limiting and health endpoint
 
 ## Run
 Requires Node.js 20+.
-1. Copy .env.example to .env
+1. Copy .env.example to .env and set a strong API_KEY before deployment.
 2. Run npm install
 3. Run npm run dev
 4. Open http://localhost:5000/api/health
@@ -32,29 +30,18 @@ Requires Node.js 20+.
 ## Copy and sync endpoints
 - GET /api/copy/status
 - GET /api/copy/sources
-- GET /api/copy/sync/BTCUSDT (fetches public Binance and Bybit ticker snapshots on demand)
-- POST /api/copy/signals (ingest a signal from a source you own or are authorized to use)
+- GET /api/copy/snapshots
+- GET /api/copy/sync/BTCUSDT
+- POST /api/copy/signals (ingest signals from sources you own or are authorized to use)
 - GET /api/copy/signals
-- POST /api/copy/signals/:id/paper-copy (add a signal to the paper-copy queue)
+- POST /api/copy/signals/:id/paper-copy
 - GET /api/copy/paper-queue
 
-Example signal payload:
-```json
-{
-  "source": "my-authorized-signal-feed",
-  "symbol": "BTCUSDT",
-  "direction": "LONG",
-  "timeframe": "15m",
-  "entry": 65000,
-  "stopLoss": 64200,
-  "takeProfits": [66000, 67000]
-}
-```
+Automatic market sync runs at startup and then every COPY_SYNC_INTERVAL_MS (minimum 15 seconds). Configure COPY_SYMBOLS as a comma-separated list, up to 20 symbols.
 
 ## Security and execution policy
-Set a strong API_KEY in .env and send it as x-api-key. Keep .env private; never commit exchange secrets or database passwords. Only ingest feeds you own or are authorized to access. The project does not scrape private channels or bypass access controls.
+Set a strong API_KEY and send it as x-api-key. Keep .env private; never commit exchange secrets or database passwords. Only ingest feeds you own or are authorized to use. No private-channel scraping or access-control bypass is supported.
 
-**Live order execution is disabled.** Copying a signal only stores it in the BOTGACH inbox or paper-copy queue; it never places a real trade. Signal and market analysis are informational, not financial advice.
+**Live order execution is disabled.** Signal copying only adds an item to the BOTGACH inbox or paper-copy queue; it never places a real trade. Market snapshots and copy inbox are currently held in memory and reset when the process restarts. SQL schemas are provided for persistence integration.
 
-## MySQL
-Import database/schema.sql, then database/copy-engine.sql. The current copy inbox and paper queue are in-memory at runtime; the SQL tables define the persistence layer for the next storage integration phase.
+Analysis is rule-based, not a trained AI model, and is not financial advice.
