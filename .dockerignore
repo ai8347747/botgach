@@ -1,0 +1,8 @@
+node_modules
+terminal/node_modules
+terminal/dist
+.git
+.env
+.env.*
+!.env.example
+npm-debug.log
