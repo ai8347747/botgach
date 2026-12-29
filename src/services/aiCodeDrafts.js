@@ -4,8 +4,8 @@ import { generateEngineeringPlan } from './gemini.js';
 
 const drafts=new Map();
 export async function createAICodeDraft({provider,task,context='',targetFile=''}){
-  if(typeof task!=='string'||task.trim().length<15||task.length>5000)throw Object.assign(new Error('task must be 15 to 5000 characters'),{status:400});
-  if(typeof context!=='string'||context.length>5000)throw Object.assign(new Error('context must be at most 5000 characters'),{status:400});
+  if(typeof task!=='string'||task.trim().length<15||task.length>2500)throw Object.assign(new Error('task must be 15 to 2500 characters'),{status:400});
+  if(typeof context!=='string'||context.length>2500)throw Object.assign(new Error('context must be at most 2500 characters'),{status:400});
   if(typeof targetFile!=='string'||targetFile.length>180||targetFile.startsWith('/')||targetFile.includes('..')||targetFile.includes('\\'))throw Object.assign(new Error('Invalid targetFile path'),{status:400});
   const selected=provider|| (process.env.OPENAI_API_KEY?'openai':'gemini');
   const prompt=[
