@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "check": "node --check src/server.js && node --check src/routes/market.js && node --check src/routes/indicators.js && node --check src/services/indicatorLab.js && node --check src/services/analysis.js && node --check tests/indicatorLab.test.js && node --check src/routes/ai.js && node --check src/services/gemini.js && node --check src/services/openai.js && node --check src/services/aiCodeDrafts.js && node --check src/services/aiDraftValidator.js && node --check tests/aiDraftValidator.test.js",
+    "check": "node --check src/server.js && node --check src/routes/market.js && node --check src/routes/indicators.js && node --check src/services/indicatorLab.js && node --check src/services/analysis.js && node --check tests/indicatorLab.test.js && node --check src/routes/ai.js && node --check src/services/gemini.js && node --check src/services/openai.js && node --check src/services/aiCodeDrafts.js && node --check src/services/aiDraftValidator.js && node --check tests/aiDraftValidator.test.js && node --check tests/aiProviders.test.js",
     "test": "node --test"
   },
   "engines": {
