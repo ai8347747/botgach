@@ -45,3 +45,6 @@ Set a strong API_KEY and send it as x-api-key. Keep .env private; never commit e
 **Live order execution is disabled.** Signal copying only adds an item to the BOTGACH inbox or paper-copy queue; it never places a real trade. Market snapshots and copy inbox are currently held in memory and reset when the process restarts. SQL schemas are provided for persistence integration.
 
 Analysis is rule-based, not a trained AI model, and is not financial advice.
+
+## Trading Terminal
+A separate React/Vite frontend is available in [`terminal/`](terminal/README.md). It uses TradingView Lightweight Charts and the existing BOTGACH market API. Run it with `cd terminal && npm install && npm run dev`. Terminal implementation status and next milestones are documented in its README. Live trading remains disabled.
