@@ -109,3 +109,8 @@ Set `GEMINI_API_KEY` only in the private server environment (or your hosting pro
 - `POST /api/ai/engineering-plan` accepts `{"provider":"openai","task":"Review the indicator engine and propose additional unit tests","context":"BOTGACH API"}`. Use `provider: "gemini"` to select Gemini. If provider is omitted, OpenAI is preferred when configured, otherwise Gemini.
 - The OpenAI adapter uses the Responses API with Bearer authentication. AI output remains an untrusted proposal requiring human approval; it is not written to GitHub or executed automatically.
 - Never put API keys in source code, browser/mobile clients, screenshots, or chat messages. Use a server environment variable or hosting secret manager.
+
+### AI code draft workflow
+- `POST /api/ai/code-drafts` accepts `{"provider":"openai","task":"Add a robust EMA indicator with tests","targetFile":"src/services/indicators/ema.js","context":"Use the existing ESM style"}`.
+- `GET /api/ai/code-drafts` lists draft metadata; `GET /api/ai/code-drafts/:id` retrieves the full proposal.
+- Drafts are held in memory and reset on restart. The API does not write drafts to GitHub, execute them, or publish them. Review, tests and explicit approval are required.
