@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: botgach-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_ENABLED
+        value: "true"
+      - key: DB_SSL
+        value: "true"
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: DB_NAME
+        value: botgach
+      - key: COPY_SYMBOLS
+        value: BTCUSDT,ETHUSDT
+      - key: COPY_SYNC_INTERVAL_MS
+        value: "60000"
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: API_KEY
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DB_SSL_CA
+        sync: false
