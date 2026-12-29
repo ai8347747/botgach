@@ -56,3 +56,40 @@ A separate React/Vite frontend is available in [`terminal/`](terminal/README.md)
 - `GET /api/indicators/drafts/:id` retrieves a draft.
 
 Initial templates: Bollinger Bands, Donchian Channel, Stochastic, CCI, Williams %R, OBV, MFI and Supertrend. These are BOTGACH clean-room formula implementations, not exact copies of proprietary paid scripts. See `docs/AI_INDICATOR_CODEGEN_SPEC.md` for the discovery, licensing, AI-provider, sandbox, testing and approval architecture. Current generator is deterministic/template-based; an external authorized AI model provider is not connected yet.
+
+### Indicator API examples
+All routes below use the same `x-api-key` header when `API_KEY` is configured.
+
+List supported formulas:
+```http
+GET /api/indicators
+```
+
+Calculate a formula with OHLCV data:
+```http
+POST /api/indicators/calculate
+Content-Type: application/json
+
+{
+  "id": "supertrend",
+  "params": { "period": 10, "multiplier": 3 },
+  "candles": [
+    { "open": 100, "high": 103, "low": 99, "close": 102, "volume": 1200 },
+    { "open": 102, "high": 104, "low": 100, "close": 101, "volume": 900 }
+  ]
+}
+```
+The example above illustrates the request shape only; calculation requires at least two candles and the selected formula's full warmup history. Candle rows are limited to 5,000 per request.
+
+Create a draft from an approved template:
+```http
+POST /api/indicators/generate
+Content-Type: application/json
+
+{ "template": "supertrend", "displayName": "My Supertrend", "params": { "period": 10, "multiplier": 3 } }
+```
+This currently creates a deterministic template draft, not arbitrary AI-written source code. Drafts require review and approval; the API does not execute drafts. Draft storage is in-memory and resets on restart.
+
+### Development checks
+- `npm run check` performs JavaScript syntax checks.
+- `npm test` runs the Node.js built-in test suite.
