@@ -48,3 +48,11 @@ Analysis is rule-based, not a trained AI model, and is not financial advice.
 
 ## Trading Terminal
 A separate React/Vite frontend is available in [`terminal/`](terminal/README.md). It uses TradingView Lightweight Charts and the existing BOTGACH market API. Run it with `cd terminal && npm install && npm run dev`. Terminal implementation status and next milestones are documented in its README. Live trading remains disabled.
+
+## Indicator Intelligence & Code Generation
+- `GET /api/indicators` lists original BOTGACH formula templates.
+- `POST /api/indicators/calculate` calculates a listed indicator over supplied OHLCV candles.
+- `POST /api/indicators/generate` creates a draft from an approved template; it does not execute generated arbitrary code.
+- `GET /api/indicators/drafts/:id` retrieves a draft.
+
+Initial templates: Bollinger Bands, Donchian Channel, Stochastic, CCI, Williams %R, OBV, MFI and Supertrend. These are BOTGACH clean-room formula implementations, not exact copies of proprietary paid scripts. See `docs/AI_INDICATOR_CODEGEN_SPEC.md` for the discovery, licensing, AI-provider, sandbox, testing and approval architecture. Current generator is deterministic/template-based; an external authorized AI model provider is not connected yet.
