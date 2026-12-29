@@ -1,7 +1,13 @@
 import mysql from 'mysql2/promise';
+import { readFileSync } from 'node:fs';
 let pool;
 const state={enabled:process.env.DB_ENABLED==='true',connected:false,lastError:null};
 export const getDatabaseState=()=>({...state});
+function tlsOptions(){
+ if(process.env.DB_SSL!=='true')return undefined;
+ const caPath=process.env.DB_SSL_CA;
+ return {minVersion:'TLSv1.2',rejectUnauthorized:true,...(caPath?{ca:readFileSync(caPath,'utf8')}:{})};
+}
 export async function dbQuery(sql,params=[]){
  if(!state.enabled)return null;
  try{
@@ -15,7 +21,7 @@ export async function dbQuery(sql,params=[]){
    connectionLimit:Number(process.env.DB_POOL_SIZE||5),
    decimalNumbers:true,
    enableKeepAlive:true,
-   ...(process.env.DB_SSL==='true'?{ssl:{minVersion:'TLSv1.2'}}:{})
+   ...(process.env.DB_SSL==='true'?{ssl:tlsOptions()}:{})
   });
   const [rows]=await pool.execute(sql,params);
   state.connected=true;state.lastError=null;return rows;
