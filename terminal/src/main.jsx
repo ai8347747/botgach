@@ -6,8 +6,6 @@ const Glyph = ({ children }) => <span className="glyph">{children}</span>;
 import './style.css';
 
 const API = import.meta.env.VITE_BOTGACH_API || 'http://localhost:5000';
-const KEY = import.meta.env.VITE_BOTGACH_API_KEY || '';
-const headers = KEY ? { 'x-api-key': KEY } : {};
 const fmt = n => Number(n).toLocaleString(undefined, { maximumFractionDigits: 4 });
 function App() {
   const [symbol, setSymbol] = useState('BTCUSDT');
@@ -30,11 +28,11 @@ function App() {
       setError('');
       const q = `?exchange=${exchange}`;
       const [k, t, d] = await Promise.all([
-        fetch(`${API}/api/market/klines/${symbol}?interval=${interval}&limit=300${q}`, { headers }),
+        fetch(`${API}/api/market/klines/${symbol}?interval=${interval}&limit=300${q}`),
         fetch(`${API}/api/market/ticker/${symbol}${q}`, { headers }),
         fetch(`${API}/api/market/depth/${symbol}?limit=15${q}`, { headers })
       ]);
-      if (!k.ok || !t.ok || !d.ok) throw new Error('API response error. Check API URL, symbol and API key.');
+      if (!k.ok || !t.ok || !d.ok) throw new Error('API response error. Check API URL, symbol and exchange availability.');
       const [kd, td, dd] = await Promise.all([k.json(), t.json(), d.json()]);
       setCandles(kd.data || []); setTicker(td.data); setDepth(dd.data); setStatus('LIVE');
     } catch (e) { setStatus('OFFLINE'); setError(e.message); }
