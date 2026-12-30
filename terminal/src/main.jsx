@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Component, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createChart, CandlestickSeries, LineSeries } from 'lightweight-charts';
 import { ema, rsi, vwap } from './indicators';
@@ -100,4 +100,25 @@ function App() {
       </main></div>
   </div>;
 }
-createRoot(document.getElementById('root')).render(<App/>);
+class TerminalErrorBoundary extends Component {
+  constructor(props) { super(props); this.state = { error: null }; }
+  static getDerivedStateFromError(error) { return { error }; }
+  componentDidCatch(error, info) { console.error('BOTGACH render failure', error, info); }
+  render() {
+    if (this.state.error) return <main style={{padding:24,color:'#ffd4dc',background:'#080d16',minHeight:'100vh',fontFamily:'system-ui'}}>
+      <h2 style={{color:'#19c79a'}}>BOTGACH startup error</h2>
+      <p>The terminal UI failed while rendering. Share this error with support:</p>
+      <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',background:'#351c27',padding:12,borderRadius:8}}>{String(this.state.error?.stack || this.state.error)}</pre>
+      <button onClick={() => location.reload()} style={{padding:10}}>Reload terminal</button>
+    </main>;
+    return this.props.children;
+  }
+}
+const rootElement = document.getElementById('root');
+if (rootElement) {
+  try { createRoot(rootElement).render(<TerminalErrorBoundary><App/></TerminalErrorBoundary>); }
+  catch (error) {
+    rootElement.innerHTML = '<main style="padding:24px;color:#ffd4dc;background:#080d16;min-height:100vh;font-family:system-ui"><h2>BOTGACH startup error</h2><pre id="boot-error" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#351c27;padding:12px;border-radius:8px"></pre></main>';
+    document.getElementById('boot-error').textContent = String(error?.stack || error);
+  }
+} else { console.error('BOTGACH: #root element is missing'); }
