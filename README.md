@@ -29,10 +29,10 @@ Requires Node.js 20+.
 
 ## 24/7 Market Scanner
 
-The rotating scanner discovers eligible USDT spot markets from Binance and Bybit exchange metadata, then scans them in bounded batches to respect public API limits. It evaluates 15m candles, order-book imbalance, EMA trend, RSI and ATR; only non-neutral candidates above the configured confidence and liquidity thresholds become paper signals. The scanner cycles through the discovered universe continuously; it does not claim every symbol is queried simultaneously. Signals are deduplicated by exchange, symbol and direction during the cooldown window.
+The rotating scanner discovers eligible USDT spot and linear perpetual markets from Binance and Bybit exchange metadata, then scans them in bounded batches to respect public API limits. It evaluates 15m candles, order-book imbalance, EMA trend, RSI and ATR; only non-neutral candidates above the configured confidence and liquidity thresholds become paper signals. The scanner cycles through the discovered universe continuously; it does not claim every symbol is queried simultaneously. Signals are deduplicated by exchange, symbol and direction during the cooldown window.
 
 - `GET /api/scanner/status` reports discovered markets, scan progress, failures and configuration.
-- `GET /api/scanner/signals` returns generated paper signals.
+- `GET /api/scanner/signals?limit=100` returns generated paper signals.\n- `POST /api/scanner/scan-now` triggers one additional scan batch.\n- Market data endpoints accept `marketType=spot` or `marketType=linear` (for example `/api/market/ticker/BTCUSDT?exchange=binance&marketType=linear`).\n- When MySQL/TiDB is enabled, scanner signals are stored in `scanner_signals` and reloaded at startup.
 - `SCANNER_INTERVAL_MS` controls the batch interval (minimum 15 seconds).
 - `SCANNER_BATCH_SIZE` controls markets per batch (1–40).
 - `SCANNER_CONCURRENCY` controls concurrent symbol analyses (1–5).
