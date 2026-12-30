@@ -11,7 +11,7 @@ import { indicatorRouter } from './routes/indicators.js';
 import { aiRouter } from './routes/ai.js';
 import { createBinanceStream } from './services/stream.js';
 import { initializeCopyEngine, startAutoSync } from './services/copyEngine.js';
-import { startMarketScanner, getScannerState, getScannerSignals } from './services/marketScanner.js';
+import { startMarketScanner, initializeMarketScanner, getScannerState, getScannerSignals, runScannerCycle } from './services/marketScanner.js';
 import { initializeDatabase, getDatabaseState } from './services/database.js';
 
 const app = express();
@@ -52,7 +52,8 @@ app.get('/api/health', (_req, res) => res.json({
 }));
 app.use('/api/market', marketRouter);
 app.get('/api/scanner/status', (_req, res) => res.json({ success: true, data: getScannerState() }));
-app.get('/api/scanner/signals', (_req, res) => res.json({ success: true, data: getScannerSignals(), liveExecution: false }));
+app.get('/api/scanner/signals', (req, res) => { const limit = Math.min(500, Math.max(1, Number(req.query.limit || 100))); res.json({ success: true, data: getScannerSignals().slice(0, limit), liveExecution: false }); });
+app.post('/api/scanner/scan-now', async (_req, res, next) => { try { res.json({ success: true, data: await runScannerCycle(), liveExecution: false }); } catch (error) { next(error); } });
 app.use('/api/copy', copyRouter);
 app.use('/api/indicators', indicatorRouter);
 app.use('/api/ai', aiRouter);
@@ -89,6 +90,7 @@ server.listen(port, async () => {
     if (getDatabaseState().enabled) {
       await initializeDatabase();
       await initializeCopyEngine();
+      await initializeMarketScanner();
       console.log('BOTGACH MySQL persistence connected');
     }
   } catch (error) {
