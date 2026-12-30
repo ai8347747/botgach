@@ -72,13 +72,13 @@ function App(){
     <div style={S.card}><div style={S.label}>LAST PRICE · USDT</div><div style={S.value}>{last?fmt(last):'—'}</div><div style={{...(pct>=0?S.positive:S.negative),fontSize:13}}>{ticker?(pct>=0?'+':'')+fmt(pct)+'%':'Waiting for exchange data'}</div></div>
     <div style={S.card}><div style={S.label}>24H HIGH</div><div style={S.value}>{ticker?fmt(ticker.highPrice):'—'}</div></div>
     <div style={S.card}><div style={S.label}>24H LOW</div><div style={S.value}>{ticker?fmt(ticker.lowPrice):'—'}</div></div>
-   </section>
-   <section style={S.panel}><div style={{...S.row,justifyContent:'space-between'}}><h2 style={{margin:0,fontSize:16}}>Market status</h2><span style={S.muted}>{candles.length} bars loaded</span></div><p style={{color:'#b7c5d7',marginBottom:0}}>{message}</p></section>
+   </section>:null}
+   {page==='Overview'||page==='Chart'?<section style={S.panel}><div style={{...S.row,justifyContent:'space-between'}}><h2 style={{margin:0,fontSize:16}}>Market status</h2><span style={S.muted}>{candles.length} bars loaded</span></div><p style={{color:'#b7c5d7',marginBottom:0}}>{message}</p></section>
    {page==='Overview'||page==='Chart'?<section style={{...S.grid,gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))'}}>
     <div style={S.panel}><h2 style={{fontSize:16,marginTop:0}}>Order Book · Asks</h2><table style={S.table}><tbody>{asks.slice(0,8).map((r,i)=><tr key={'a'+i}><td style={S.cell}>{fmt(r[0])}</td><td style={S.cell}>{fmt(r[1])}</td></tr>)}</tbody></table>{asks.length===0?<p style={S.muted}>No order-book data available.</p>:null}</div>
     <div style={S.panel}><h2 style={{fontSize:16,marginTop:0}}>Order Book · Bids</h2><table style={S.table}><tbody>{bids.slice(0,8).map((r,i)=><tr key={'b'+i}><td style={S.cell}>{fmt(r[0])}</td><td style={S.cell}>{fmt(r[1])}</td></tr>)}</tbody></table>{bids.length===0?<p style={S.muted}>No order-book data available.</p>:null}</div>
-   </section>
-   {page==='Overview'?<section style={S.panel}><h2 style={{fontSize:16,marginTop:0}}>Safety & execution</h2><div style={S.row}><span style={S.positive}>● Live execution: OFF</span><span style={S.positive}>● Paper mode: ON</span><span style={S.muted}>Public market data only; no trading credentials used.</span></div></section>
+   </section>:null}
+   {page==='Overview'?<section style={S.panel}><h2 style={{fontSize:16,marginTop:0}}>Safety & execution</h2><div style={S.row}><span style={S.positive}>● Live execution: OFF</span><span style={S.positive}>● Paper mode: ON</span><span style={S.muted}>Public market data only; no trading credentials used.</span></div></section>:null}
    {page==='Overview'?<footer style={{...S.muted,padding:'20px 4px'}}>BOTGACH independent trading research terminal. Public data is provided by Binance/Bybit APIs. Not investment advice.</footer>:null}
   </main>
  </div>;
