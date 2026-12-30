@@ -1,0 +1,43 @@
+name: Deploy BOTGACH to Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: terminal/package-lock.json
+
+      - name: Install terminal dependencies
+        working-directory: terminal
+        run: npm ci
+
+      - name: Build terminal
+        working-directory: terminal
+        env:
+          VITE_BOTGACH_API: ${{ vars.VITE_BOTGACH_API }}
+        run: npm run build
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BOTGACH_E4E1F }}
+
+      - name: Deploy Firebase Hosting
+        run: |
+          npm install --global firebase-tools
+          firebase deploy --only hosting --project botgach-e4e1f --non-interactive
