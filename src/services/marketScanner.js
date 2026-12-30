@@ -34,7 +34,7 @@ async function discover() {
   }));
   const discovered = results.filter(x => x.status === 'fulfilled').flatMap(x => x.value.symbols.map(symbol => ({ exchange: x.value.exchange, marketType: x.value.marketType, symbol })));
   if (!discovered.length) throw new Error('No eligible USDT markets could be discovered');
-  state.symbols = [...new Map(discovered.map(x => [x.exchange + ':' + x.symbol, x])).values()];
+  state.symbols = [...new Map(discovered.map(x => [x.exchange + ':' + x.marketType + ':' + x.symbol, x])).values()];
   return state.symbols.length;
 }
 
