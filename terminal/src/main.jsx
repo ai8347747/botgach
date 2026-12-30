@@ -51,6 +51,9 @@ function App(){
  const last=ticker?Number(ticker.lastPrice||0):0,pct=ticker?Number(ticker.priceChangePercent||0):0;
  const nav=['Overview','Chart','Screener','Indicators','Alerts','Replay'];
  const bids=book.bids,asks=book.asks;
+ const closes=candles.map(x=>Number(x.close)).filter(x=>Number.isFinite(x)&&x>0);
+ const low=closes.length?Math.min(...closes):0, high=closes.length?Math.max(...closes):0;
+ const linePoints=closes.map((v,i)=>{const x=closes.length<2?0:i*600/(closes.length-1);const y=high===low?90:170-(v-low)/(high-low)*150;return x+','+y;}).join(' ');
  return <div style={S.app}>
   <header style={S.top}><div><div style={S.brand}>BOTGACH</div><div style={S.muted}>TRADING TERMINAL · PAPER MODE</div></div><div style={S.row}><span style={{color:status==='LIVE'?'#19c79a':'#f0b84b',fontWeight:700}}>● {status}</span><button style={S.button} onClick={()=>window.location.reload()}>Refresh</button></div></header>
   <nav style={S.nav}>{nav.map(n=><button key={n} style={{...S.button,...(page===n?S.active:{})}} onClick={()=>setPage(n)}>{n}</button>)}</nav>
@@ -63,6 +66,7 @@ function App(){
     <div style={S.card}><div style={S.label}>24H LOW</div><div style={S.value}>{ticker?fmt(ticker.lowPrice):'—'}</div></div>
    </section>
    <section style={S.panel}><div style={{...S.row,justifyContent:'space-between'}}><h2 style={{margin:0,fontSize:16}}>Market status</h2><span style={S.muted}>{candles.length} bars loaded</span></div><p style={{color:'#b7c5d7',marginBottom:0}}>{message}</p></section>
+   {page==='Chart'?<section style={S.panel}><div style={{...S.row,justifyContent:'space-between'}}><h2 style={{fontSize:16,marginTop:0}}>{symbol} · {interval} Price Chart</h2><span style={S.muted}>{closes.length} points</span></div>{closes.length>1?<svg viewBox="0 0 600 190" role="img" aria-label={symbol+' price chart'} style={{width:'100%',height:'auto',display:'block',background:'#091321',borderRadius:8}}><line x1="0" y1="20" x2="600" y2="20" stroke="#26364d"/><line x1="0" y1="95" x2="600" y2="95" stroke="#26364d"/><line x1="0" y1="170" x2="600" y2="170" stroke="#26364d"/><polyline points={linePoints} fill="none" stroke="#19c79a" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"/></svg>:<p style={S.muted}>Chart data is not available yet.</p>}<div style={S.row}><span style={S.muted}>Low: {fmt(low)}</span><span style={S.muted}>High: {fmt(high)}</span><span style={S.muted}>Latest: {fmt(closes[closes.length-1])}</span></div></section>:null}
    <section style={{...S.grid,gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))'}}>
     <div style={S.panel}><h2 style={{fontSize:16,marginTop:0}}>Order Book · Asks</h2><table style={S.table}><tbody>{asks.slice(0,8).map((r,i)=><tr key={'a'+i}><td style={S.cell}>{fmt(r[0])}</td><td style={S.cell}>{fmt(r[1])}</td></tr>)}</tbody></table>{asks.length===0?<p style={S.muted}>No order-book data available.</p>:null}</div>
     <div style={S.panel}><h2 style={{fontSize:16,marginTop:0}}>Order Book · Bids</h2><table style={S.table}><tbody>{bids.slice(0,8).map((r,i)=><tr key={'b'+i}><td style={S.cell}>{fmt(r[0])}</td><td style={S.cell}>{fmt(r[1])}</td></tr>)}</tbody></table>{bids.length===0?<p style={S.muted}>No order-book data available.</p>:null}</div>
