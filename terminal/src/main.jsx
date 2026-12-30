@@ -73,7 +73,7 @@ function App(){
      <div style={{...S.row,justifyContent:'space-between'}}><div><div style={{...S.label,color:'#19c79a'}}>BOTGACH AUTONOMOUS MARKET INTELLIGENCE</div><h2 style={{fontSize:22,margin:'7px 0'}}>All-market AI Scanner</h2><div style={S.muted}>Binance · Bybit · Spot · USDT Perpetual · Paper mode</div></div><div style={{textAlign:'right'}}><div style={{color:scanner?.running?'#19c79a':'#f0b84b',fontWeight:800}}>● {scanner?.running?'SCANNING':'BACKEND OFFLINE'}</div><button style={{...S.button,...S.active,marginTop:9}} onClick={runScanNow}>↻ Scan now</button></div></div>
      {scannerError?<div style={{marginTop:12,padding:10,borderRadius:8,background:'#342619',color:'#f5c27a',fontSize:12}}>{scannerError}</div>:null}
     </section>
-    <section style={{display:'grid',gridTemplateColumns:'minmax(145px,1fr) minmax(260px,2.2fr) minmax(145px,1fr)',gap:10,alignItems:'stretch'}}>
+    <section className="scanner-panels" style={{display:'grid',gridTemplateColumns:'minmax(145px,1fr) minmax(260px,2.2fr) minmax(145px,1fr)',gap:10,alignItems:'stretch'}}>
      <div style={{...S.panel,margin:0}}>
       <div style={S.label}>SCANNER COVERAGE</div><div style={{fontSize:28,fontWeight:800,color:'#19c79a',marginTop:10}}>{fmt(scanner?.symbols)}</div><div style={S.muted}>Discovered markets</div>
       <div style={{height:1,background:'#243449',margin:'14px 0'}}/><div style={S.label}>SCANNED MARKETS</div><div style={{fontSize:22,fontWeight:750,marginTop:7}}>{fmt(scanner?.scanned)}</div><div style={S.muted}>Total scan attempts</div>
