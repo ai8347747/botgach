@@ -5,7 +5,9 @@ import { ema, rsi, vwap } from './indicators';
 const Glyph = ({ children }) => <span className="glyph">{children}</span>;
 import './style.css';
 
-const API = import.meta.env.VITE_BOTGACH_API || 'http://localhost:5000';
+// Set VITE_BOTGACH_API in the hosting build when the backend is deployed.
+const API = (import.meta.env.VITE_BOTGACH_API || '').replace(/\/$/, '');
+const headers = {};
 const fmt = n => Number(n).toLocaleString(undefined, { maximumFractionDigits: 4 });
 function App() {
   const [symbol, setSymbol] = useState('BTCUSDT');
