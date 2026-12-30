@@ -124,7 +124,8 @@ export function startMarketScanner() {
   timer.unref?.();
 }
 export function getScannerState() {
-  return { ...state, symbols: state.symbols.length, marketTypes: state.marketTypes, pendingSymbols: Math.max(0, state.symbols.length - state.cursor), intervalMs: boundedInt(process.env.SCANNER_INTERVAL_MS, 60000, 15000, 3600000), batchSize: boundedInt(process.env.SCANNER_BATCH_SIZE, 12, 1, 40), timeframe: process.env.SCANNER_TIMEFRAME || '15m', minConfidence: number(process.env.SCANNER_MIN_CONFIDENCE || 75), liveExecution: false };
+  const { signals, ...publicState } = state;
+  return { ...publicState, symbols: state.symbols.length, marketTypes: state.marketTypes, pendingSymbols: Math.max(0, state.symbols.length - state.cursor), intervalMs: boundedInt(process.env.SCANNER_INTERVAL_MS, 60000, 15000, 3600000), batchSize: boundedInt(process.env.SCANNER_BATCH_SIZE, 12, 1, 40), timeframe: process.env.SCANNER_TIMEFRAME || '15m', minConfidence: number(process.env.SCANNER_MIN_CONFIDENCE || 75), liveExecution: false };
 }
 export function getScannerSignals() { return state.signals; }
 export async function runScannerCycle() { await cycle(); return getScannerState(); }
