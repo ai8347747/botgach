@@ -11,6 +11,7 @@ import { indicatorRouter } from './routes/indicators.js';
 import { aiRouter } from './routes/ai.js';
 import { createBinanceStream } from './services/stream.js';
 import { initializeCopyEngine, startAutoSync } from './services/copyEngine.js';
+import { startMarketScanner, getScannerState, getScannerSignals } from './services/marketScanner.js';
 import { initializeDatabase, getDatabaseState } from './services/database.js';
 
 const app = express();
@@ -50,6 +51,8 @@ app.get('/api/health', (_req, res) => res.json({
   autoExecution: false
 }));
 app.use('/api/market', marketRouter);
+app.get('/api/scanner/status', (_req, res) => res.json({ success: true, data: getScannerState() }));
+app.get('/api/scanner/signals', (_req, res) => res.json({ success: true, data: getScannerSignals(), liveExecution: false }));
 app.use('/api/copy', copyRouter);
 app.use('/api/indicators', indicatorRouter);
 app.use('/api/ai', aiRouter);
@@ -92,5 +95,6 @@ server.listen(port, async () => {
     console.error('BOTGACH database initialization failed:', error.message);
   }
   startAutoSync();
+  startMarketScanner();
   console.log('BOTGACH API listening on :' + port);
 });
