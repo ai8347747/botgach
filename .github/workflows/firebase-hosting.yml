@@ -19,12 +19,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: terminal/package-lock.json
 
       - name: Install terminal dependencies
         working-directory: terminal
-        run: npm ci
+        run: npm install
 
       - name: Build terminal
         working-directory: terminal
@@ -32,12 +30,24 @@ jobs:
           VITE_BOTGACH_API: ${{ vars.VITE_BOTGACH_API }}
         run: npm run build
 
+      - name: Explain pending Firebase authentication
+        if: ${{ env.FIREBASE_SA == '' }}
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BOTGACH_E4E1F }}
+        run: echo "Build succeeded. Firebase deployment is waiting for the rotated service-account key to be added as a GitHub Actions secret."
+
       - name: Authenticate to Google Cloud
+        if: ${{ env.FIREBASE_SA != '' }}
         uses: google-github-actions/auth@v2
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BOTGACH_E4E1F }}
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BOTGACH_E4E1F }}
 
       - name: Deploy Firebase Hosting
+        if: ${{ env.FIREBASE_SA != '' }}
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BOTGACH_E4E1F }}
         run: |
           npm install --global firebase-tools
           firebase deploy --only hosting --project botgach-e4e1f --non-interactive
