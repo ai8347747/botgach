@@ -1,2 +1,32 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#080d16"/><title>BOTGACH Trading Terminal</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#080d16"/>
+  <title>BOTGACH Trading Terminal</title>
+  <style>
+    html,body{margin:0;min-height:100%;background:#080d16;color:#dce6f4;font:14px system-ui,Arial,sans-serif}
+    #startup-status{max-width:560px;margin:18vh auto;padding:24px;text-align:center;color:#9fb0c5}
+    #startup-status strong{display:block;color:#19c79a;font-size:22px;margin-bottom:10px}
+    #startup-error{display:none;margin:16px auto;padding:14px;max-width:560px;background:#351c27;color:#ffd4dc;border:1px solid #a34b62;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div id="startup-status"><strong>BOTGACH</strong>Loading trading terminal…</div>
+    <pre id="startup-error"></pre>
+  </div>
+  <script>
+    addEventListener('error',function(e){
+      var box=document.getElementById('startup-error');
+      if(box){box.style.display='block';box.textContent='JavaScript error: '+(e.message||'Unknown error')+'\n'+(e.filename||'')+':'+(e.lineno||'');}
+    });
+    addEventListener('unhandledrejection',function(e){
+      var box=document.getElementById('startup-error');
+      if(box){box.style.display='block';box.textContent='Startup error: '+String(e.reason&&e.reason.message||e.reason||'Unknown error');}
+    });
+  </script>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
